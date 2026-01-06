@@ -1,0 +1,119 @@
+spring:
+  application:
+    name: shor-payment-engine
+  
+  datasource:
+    url: jdbc:postgresql://postgres:5432/shordb
+    username: postgres
+    password: postgres
+
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  
+  data:
+    redis:
+      host: redis
+      port: 6379
+      timeout: 2000ms
+
+server:
+  port: 8080
+
+# Shor Payment Engine Configuration
+shor:
+  payment:
+    # Stablecoin Provider Configuration
+    stablecoin:
+      primary-provider: USDC_POLYGON
+      fallback-provider: USDT_ETHEREUM
+      confirmation-blocks: 12
+      confirmation-timeout-seconds: 300
+    
+    # Exchange Rate Configuration
+    exchange-rate:
+      cache-ttl-seconds: 300
+      primary-api: COINGECKO
+      fallback-api: EXCHANGERATE_API
+    
+    # Supported Currencies
+    supported-currencies:
+      - USD
+      - INR
+      - PHP
+      - NGN
+    
+    # Audit Configuration
+    audit:
+      enabled: true
+      retention-days: 2555  # 7 years for compliance
+
+# Resilience4j Circuit Breaker Configuration
+resilience4j:
+  circuitbreaker:
+    instances:
+      stablecoinProvider:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 30s
+        failureRateThreshold: 50
+        eventConsumerBufferSize: 10
+      
+      exchangeRateProvider:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 10s
+        failureRateThreshold: 50
+        eventConsumerBufferSize: 10
+  
+  retry:
+    instances:
+      stablecoinProvider:
+        maxAttempts: 3
+        waitDuration: 1s
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+      
+      exchangeRateProvider:
+        maxAttempts: 3
+        waitDuration: 500ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      enabled: true
+
+# Logging Configuration
+logging:
+  level:
+    com.shor.payment: INFO
+    org.springframework.web: INFO
+    org.hibernate: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
