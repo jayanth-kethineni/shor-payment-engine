@@ -1,5 +1,8 @@
 # Shor Payment Engine - Stablecoin Settlement System
 
+## Demo (2 mins)
+https://app.canvid.com/share/fi_01KECJGGYGDS2RJA0M7JXDZ171
+
 **A production-grade payment settlement engine built to solve the core technical challenges of global payroll.**
 
 This project demonstrates a solution to the exact problems faced by **Shor (YC S25)**, a next-generation global payroll platform. It is not a tutorial; it is a production-ready system designed to handle real-world payment complexities with the reliability and performance required for financial-grade applications.
